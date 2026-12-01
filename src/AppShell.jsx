@@ -24,7 +24,7 @@ import { Relatorios } from "./pages/Relatorios";
 import { st } from "./styles/estilos";
 
 export function AppShell({ session }) {
-  const storeKey = `motogestor_v4_${session.user.id}`;
+  const storeKey = `motogestor_v5_${session.user.id}`;
   const [state, setState] = useState(() => loadState(storeKey));
   const [toast, setToast] = useState(null);
   const [ready, setReady] = useState(false);
@@ -51,7 +51,7 @@ export function AppShell({ session }) {
 
   // ── Nuvem: tabelas normalizadas + fila offline ──
   const cloud = session.mode === "cloud";
-  const outboxKey = `motogestor_fila_${session.user.id}`;
+  const outboxKey = `motogestor_fila_v5_${session.user.id}`;
   const synced = useRef(!cloud);
   const prevRef = useRef(snapshot(state));
   const outbox = useRef((() => { try { return JSON.parse(localStorage.getItem(outboxKey) || "[]"); } catch { return []; } })());
@@ -91,7 +91,7 @@ export function AppShell({ session }) {
       let motos = r.motos;
       if (!motos.length) {
         const m = { id: uid(), apelido: "Minha moto", principal: true, ativa: true };
-        const { error } = await session.client.from("motos").insert({ id: m.id, apelido: m.apelido, principal: true });
+        const { error } = await session.client.from("motos").insert({ sync_id: m.id, apelido: m.apelido, principal: true });
         if (!error) motos = [m];
       }
       const motoAtiva = (motos.find(m => m.principal) || motos[0])?.id || null;

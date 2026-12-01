@@ -93,18 +93,20 @@ Projeto: `motogestor` (região São Paulo). O esquema completo está em `supabas
 
 **Autenticação:** cadastro, senha (criptografada) e códigos de recuperação ficam no esquema `auth` do próprio Supabase. Não há senhas nas tabelas do app.
 
+**Padrão de todas as tabelas do app:** `id` sequencial (1, 2, 3...) na primeira coluna e `user_id` apontando para `usuarios.id`. A última coluna, `sync_id`, guarda o código que o celular gera para salvar offline sem duplicar. Nas tabelas ligadas a uma moto, o app envia `moto_sync_id` e o banco preenche sozinho o `moto_id` sequencial.
+
 | Tabela | Conteúdo |
 |---|---|
-| `perfis` | 1:1 com `auth.users`: nome, telefone, cidade, fuso, metas. Criado por gatilho no cadastro. |
-| `motos` | Várias por usuário, uma principal. A primeira é criada no cadastro. |
+| `usuarios` | Nome, e-mail, fuso e metas. Criado automaticamente no cadastro; `auth_id` liga ao login do Supabase Auth. |
+| `motos` | Apelido, modelo, placa. Várias por usuário, uma principal. A primeira é criada no cadastro. |
 | `ganhos` | Valor por aplicativo e data. |
-| `despesas` | Gastos do dia (variáveis). |
+| `despesas` | Gastos do dia. |
 | `despesas_fixas` | Semanais/mensais com início e fim; rateadas por dia no lucro. |
-| `abastecimentos` | Litros, valor, km rodados; preço/litro e consumo são colunas calculadas. |
+| `abastecimentos` | Litros, valor, km rodados; preço/litro e consumo são calculados pelo banco. |
 | `leituras_odometro` | Atualizações manuais de km. |
 | `manutencoes` | Peça, km, valor, dias de rateio, foto do odômetro (Storage `odometros`). |
 | `intervalos_peca` | Modo de aviso por moto e peça: automático, km fixo ou desgaste. |
-| `aplicativos`, `categorias_despesa`, `pecas` | Tabelas de referência (somente leitura). |
+| `aplicativos`, `categorias_despesa`, `pecas` | Tabelas de referência (somente leitura), com IDs curtos como `ifood` e `oleo`. |
 
 **Segurança:** RLS em todas as tabelas (cada usuário só acessa os próprios registros), FKs compostas `(moto_id, user_id)` impedem apontar para a moto de outra pessoa, `CHECK`s de valores e placa, exclusão em cascata ao apagar a conta.
 
@@ -115,9 +117,9 @@ Projeto: `motogestor` (região São Paulo). O esquema completo está em `supabas
 | `fn_resumo_diario(inicio, fim)` | Ganhos, gastos (com rateios) e lucro por dia |
 | `fn_resumo_periodo('dia'\|'semana'\|'mes', inicio, fim)` | O mesmo agrupado por período |
 | `fn_gastos_por_categoria(inicio, fim)` | Para onde foi o dinheiro |
-| `fn_km_atual(moto_id)` | Km estimado, km/dia, dias sem atualizar |
-| `fn_status_pecas(moto_id)` | Intervalo aprendido, km/dias restantes e status de cada peça |
-| `fn_definir_moto_principal(moto_id)` | Troca a moto em uso |
+| `fn_km_atual(moto_id)` (id sequencial) | Km estimado, km/dia, dias sem atualizar |
+| `fn_status_pecas(moto_id)` (id sequencial) | Intervalo aprendido, km/dias restantes e status de cada peça |
+| `fn_definir_moto_principal(sync_id)` | Troca a moto em uso |
 
 ### Configuração de e-mail (obrigatória para recuperar senha)
 
@@ -142,5 +144,5 @@ Ou rode os arquivos de `supabase/migrations/` em ordem no **SQL Editor**.
 1. Ao entrar, o app baixa todas as tabelas do usuário e guarda uma cópia no aparelho.
 2. Cada alteração (criar, editar, apagar) vira uma operação numa **fila** salva no aparelho.
 3. A fila é enviada na hora; sem internet, ela espera e é reenviada quando a conexão volta (e a cada 30 s).
-4. Os IDs são UUIDs gerados no aparelho, então reenviar nunca duplica registros.
+4. Cada registro leva um `sync_id` gerado no aparelho, então reenviar nunca duplica. O `id` sequencial é criado pelo banco.
 5. Os **Relatórios** usam as funções do banco; se houver itens na fila, o app calcula no aparelho e avisa.

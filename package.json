@@ -1,0 +1,24 @@
+{
+  "name": "motogestor",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "MotoGestor — lucro real, gastos e manutenção para motoboys",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:arquivo-unico": "vite build --mode arquivo-unico",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "lucide-react": "^0.460.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.4.0",
+    "vite-plugin-singlefile": "^2.0.2"
+  }
+}

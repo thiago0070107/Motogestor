@@ -3,16 +3,25 @@ import { createClient } from "@supabase/supabase-js";
 
 export const CFG_KEY = "motogestor_supabase";
 
+// Projeto Supabase padrão do MotoGestor. A chave publishable é pública por natureza;
+// a segurança dos dados vem das regras RLS do banco. Assim o app funciona em qualquer
+// hospedagem (Vercel etc.) sem precisar configurar variáveis de ambiente.
+const PADRAO = {
+  url: "https://tobzmgcscalfgylriggq.supabase.co",
+  key: "sb_publishable_f6-9ZOb6QYKKbxUUyHQPzA_4RqYrOXc",
+};
+
 export function getConfig() {
   try {
-    // 1) variáveis do .env (VITE_SUPABASE_URL / VITE_SUPABASE_KEY)  2) config no HTML  3) digitada na tela de configuração
+    // 1) variáveis do .env (VITE_SUPABASE_URL / VITE_SUPABASE_KEY)  2) config no HTML
+    // 3) digitada na tela de configuração  4) projeto padrão
     const env = { url: import.meta.env.VITE_SUPABASE_URL, key: import.meta.env.VITE_SUPABASE_KEY };
     if (env.url && env.key) return env;
     const pre = window.MOTOGESTOR_CONFIG;
     if (pre?.url && pre?.key) return pre;
     const c = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
-    return c?.url && c?.key ? c : null;
-  } catch { return null; }
+    return c?.url && c?.key ? c : PADRAO;
+  } catch { return PADRAO; }
 }
 
 let _client = null, _clientUrl = null;

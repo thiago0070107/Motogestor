@@ -1,0 +1,12 @@
+{
+  "name": "MotoGestor",
+  "short_name": "MotoGestor",
+  "description": "Lucro real, gastos e manutenção para motoboys",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0B0D",
+  "theme_color": "#0B0B0D",
+  "lang": "pt-BR",
+  "icons": [{ "src": "/icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
